@@ -3,7 +3,7 @@
   [style.background-image]="background.backgroundImage()"
 >
   <audio loop hidden>
-    <source src="/assets/sounds/skamkraft_main_theme.mp3" type="audio/mpeg" />
+    <source src="assets/sounds/skamkraft_main_theme.mp3" type="audio/mpeg" />
   </audio>
   <app-side-nav />
   @if (!onlineStatus.online()) {
@@ -16,7 +16,7 @@
   @if (pwaInstall.canInstall() && !pwaInstall.installed()) {
     <button
       type="button"
-      class="fixed bottom-4 right-4 z-[9996] rounded-full border border-cyan-400/40 bg-black/80 px-4 py-2 text-xs tracking-[0.12em] text-cyan-200 uppercase shadow-lg backdrop-blur"
+      class="sk-pwa-install fixed bottom-4 right-4 z-[9996] rounded-full border border-cyan-400/40 bg-black/80 px-4 py-2 text-xs tracking-[0.12em] text-cyan-200 uppercase shadow-lg backdrop-blur"
       (click)="installApp()"
     >
       Install app

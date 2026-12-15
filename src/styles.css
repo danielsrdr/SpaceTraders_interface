@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: pixellari;
-  src: url('/assets/fonts/Pixellari.ttf');
+  src: url('../assets/fonts/Pixellari.ttf');
 }
 
 @layer base {
@@ -36,7 +36,7 @@
   }
 
   body {
-    background-image: var(--page-bg, url('/assets/img/background.png'));
+    background-image: var(--page-bg, url('../assets/img/background.png'));
     background-repeat: no-repeat;
     background-size: cover;
     overflow: hidden;
@@ -1829,4 +1829,118 @@ body:has(.sk-system-layout) .sk-notifications-trigger {
 body:has(.sk-system-layout) .sk-sidebar-panel {
   left: var(--sk-nav-offset);
   width: min(18rem, calc(100vw - var(--sk-nav-offset) - 1rem));
+}
+
+/*
+ * Mobile (< 768px): the navigation rail becomes a bottom tab bar so it no
+ * longer covers page content. Unlayered so it beats the rail and system-map
+ * rules above. Floating chrome (Alerts / Log / install) sits above the bar.
+ */
+@media (max-width: 767.98px) {
+  html,
+  html.sk-rail-pinned,
+  html:not(.sk-rail-pinned) {
+    --sk-chrome-left: 0rem;
+    --sk-mobile-bar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sk-rail,
+  .sk-rail--expanded,
+  .sk-rail--pinned {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.15rem;
+    width: 100%;
+    height: var(--sk-mobile-bar-h);
+    padding: 0.25rem 0.35rem env(safe-area-inset-bottom, 0px);
+    border-right: 0;
+    border-top: 1px solid color-mix(in oklch, var(--color-accent) 35%, transparent);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.45);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  body:has(.sk-system-layout) .sk-rail {
+    z-index: 60;
+    border-right: 0;
+  }
+
+  .sk-rail-header,
+  .sk-rail-section-label {
+    display: none;
+  }
+
+  .sk-rail-section {
+    display: contents;
+  }
+
+  .sk-rail-item {
+    flex: 0 0 auto;
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem;
+  }
+
+  .sk-rail-item--active {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+
+  .sk-rail-label,
+  .sk-rail-item .sk-nav-dot {
+    display: none;
+  }
+
+  .sk-rail-item .sk-nav-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  html.sk-rail-pinned .sk-shell-main,
+  html:not(.sk-rail-pinned) .sk-shell-main {
+    padding-left: 0;
+    padding-bottom: var(--sk-mobile-bar-h);
+  }
+
+  .sk-logbook-trigger,
+  body:has(.sk-system-layout) .sk-logbook-trigger {
+    bottom: calc(var(--sk-mobile-bar-h) + 0.5rem);
+  }
+
+  body:has(.sk-system-layout) .sk-notifications-trigger {
+    bottom: calc(var(--sk-mobile-bar-h) + 0.5rem);
+  }
+
+  .sk-pwa-install {
+    bottom: calc(var(--sk-mobile-bar-h) + 0.5rem);
+  }
+
+  html:has(.sk-system-layout),
+  html:has(.sk-system-layout):has(.sk-rail--expanded) {
+    --sk-nav-offset: 0.5rem;
+  }
+
+  body:has(.sk-system-layout) .sk-flight-hud--embedded {
+    bottom: var(--sk-mobile-bar-h);
+    padding-left: 0;
+    padding-right: 0.5rem;
+  }
+
+  body:has(.sk-system-layout) .sk-flight-radar--embedded {
+    bottom: calc(var(--sk-mobile-bar-h) + 3.5rem);
+    transform: scale(0.7);
+    transform-origin: bottom right;
+  }
+
+  body:has(.sk-system-layout) .sk-system-top-chrome {
+    max-width: calc(100vw - 1rem);
+  }
 }

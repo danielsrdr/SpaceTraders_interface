@@ -36,12 +36,13 @@ export class RegisterComponent implements OnInit {
     required(schema.faction);
   });
 
+  readonly authDocsUrl = 'https://docs.spacetraders.io/api-guide/authorization';
   readonly factions = signal<FactionData[]>([]);
   readonly errors = signal<string[]>([]);
   readonly loading = signal(false);
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     void this.loadFactions();
   }
 
@@ -50,7 +51,9 @@ export class RegisterComponent implements OnInit {
       const list = await this.api.getAllFactions();
       this.factions.set(list);
     } catch {
-      this.errors.set(['Failed to load factions.']);
+      this.errors.set([
+        'Could not load the faction list. Check your connection and reload the page.',
+      ]);
     }
   }
 

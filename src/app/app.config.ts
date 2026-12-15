@@ -13,6 +13,7 @@ import { routes } from './app.routes';
 import { provideSpaceTradersConfig } from './services/cache.service';
 import { AuthService } from './core/auth/auth.service';
 import { Router } from '@angular/router';
+import { currentAppPath, isSpectatePath, shouldRedirectToRegister } from './core/config/app-path';
 
 function initializeApp() {
   const auth = inject(AuthService);
@@ -20,10 +21,12 @@ function initializeApp() {
   return async () => {
     // Public read-only spectator links must work without a token and without
     // bouncing to /register, so skip relog + the auth redirect entirely.
-    if (location.pathname.startsWith('/spectate')) return;
+    // The router has not navigated yet here (router.url is still '/'), so read
+    // the real browser path, relative to the base href (GitHub Pages sub-path).
+    const path = currentAppPath();
+    if (isSpectatePath(path)) return;
     const relogged = await auth.relog();
-    const path = router.url;
-    if (!relogged && !path.startsWith('/login') && !path.startsWith('/register')) {
+    if (!relogged && shouldRedirectToRegister(path)) {
       await router.navigate(['/register']);
     }
   };

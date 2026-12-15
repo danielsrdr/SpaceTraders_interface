@@ -61,7 +61,7 @@ describe('AuthService', () => {
 
   it('returns validation errors for empty login token', async () => {
     const errors = await auth.login('   ', false);
-    expect(errors).toEqual(['token is required']);
+    expect(errors).toEqual(['Paste your agent token.']);
     expect(tokenStorage.isAuthenticated()).toBe(false);
   });
 
@@ -70,7 +70,9 @@ describe('AuthService', () => {
 
     const errors = await auth.login('bad-token', false);
 
-    expect(errors).toEqual(['Token invalide.']);
+    expect(errors).toEqual([
+      'This agent token was rejected. Check that you copied the whole agent token (not the account token).',
+    ]);
     expect(tokenStorage.isAuthenticated()).toBe(false);
     expect(agentStore.isAuthenticated()).toBe(false);
   });

@@ -10,17 +10,17 @@ import { tierLabel } from './mission-director.models';
       <p class="sk-panel-heading">Mission Director</p>
       @if (activeArc(); as arc) {
         <p class="m-0 text-sm text-cyan-200">{{ arc.title }}</p>
-        <p class="sk-panel-meta">Arc actif · {{ arc.factionSymbol }}</p>
+        <p class="sk-panel-meta">Active arc · {{ arc.factionSymbol }}</p>
         @if (nextBeat(); as beat) {
-          <p class="mt-2 text-xs text-white/60">Prochain objectif : contrat {{ beat }}</p>
+          <p class="mt-2 text-xs text-white/60">Next objective: contract {{ beat }}</p>
         }
       } @else {
-        <p class="sk-panel-meta">Acceptez un contrat faction pour lancer une campagne.</p>
+        <p class="sk-panel-meta">Accept a faction contract to start a campaign.</p>
       }
 
       @if (recent().length) {
         <div class="mt-4 border-t border-white/10 pt-3">
-          <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Ops récentes</p>
+          <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Recent ops</p>
           <ul class="m-0 mt-2 list-none space-y-2 p-0">
             @for (op of recent(); track op.contractId + op.fulfilledAt) {
               <li class="text-xs">

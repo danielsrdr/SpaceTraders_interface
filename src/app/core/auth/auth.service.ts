@@ -47,7 +47,9 @@ export class AuthService {
       return [];
     } catch {
       this.tokenStorage.clearToken();
-      return ['Token invalide.'];
+      return [
+        'This agent token was rejected. Check that you copied the whole agent token (not the account token).',
+      ];
     }
   }
 
@@ -68,7 +70,8 @@ export class AuthService {
       this.flightRecorder.attach(agent.name);
       return [];
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Registration failed.';
+      const message =
+        error instanceof Error ? error.message : 'Registration failed. Please try again.';
       return [message];
     }
   }
@@ -84,16 +87,16 @@ export class AuthService {
 
   private validateLogin(token: string): string[] {
     const errors: string[] = [];
-    if (!token?.trim()) errors.push('token is required');
+    if (!token?.trim()) errors.push('Paste your agent token.');
     return errors;
   }
 
   private validateRegister(name: string, faction: string, accountToken: string): string[] {
     const errors: string[] = [];
-    if (!name?.trim()) errors.push('name is required');
-    if (name.length > 14) errors.push('name max length is 14');
-    if (!faction?.trim()) errors.push('faction is required');
-    if (!accountToken?.trim()) errors.push('account token is required');
+    if (!name?.trim()) errors.push('Choose an agent name.');
+    if (name.length > 14) errors.push('Agent name must be 14 characters or fewer.');
+    if (!faction?.trim()) errors.push('Choose a starting faction.');
+    if (!accountToken?.trim()) errors.push('Paste your account token.');
     return errors;
   }
 }

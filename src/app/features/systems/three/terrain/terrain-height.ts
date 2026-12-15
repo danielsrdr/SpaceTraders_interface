@@ -1,3 +1,4 @@
+import { MAX_TERRAIN_HEIGHT, WORLD_RADIUS } from './terrain-constants';
 import { fbm2d, noise2d } from './terrain-noise';
 import {
   PIT_FLOOR_Y,
@@ -35,8 +36,7 @@ export interface BiomeWeights {
   grass: number;
 }
 
-export const WORLD_RADIUS = 128;
-export const MAX_TERRAIN_HEIGHT = 30;
+export { MAX_TERRAIN_HEIGHT, WORLD_RADIUS };
 
 export class TerrainHeightField {
   private readonly pitConfig: MinePitConfig | null;

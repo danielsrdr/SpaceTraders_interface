@@ -10,6 +10,7 @@ import { NavActivityService } from '../services/nav-activity.service';
 import { SnackbarService } from '../services/snackbar.service';
 import { LogbookDrawerService } from '../services/logbook-drawer.service';
 import { NavIconName } from '../components/side-nav/nav-icon.component';
+import { isFeatureVisible } from '../../core/config/public-features';
 
 export type NavSection = 'ops' | 'economy' | 'exploration' | 'meta';
 
@@ -52,9 +53,9 @@ const DATA_UNLOCK_HINT = 'Extract resources with a ship to unlock the Data termi
 
 const SECTION_LABELS: Record<NavSection, string> = {
   ops: 'Ops',
-  economy: 'Économie',
+  economy: 'Economy',
   exploration: 'Exploration',
-  meta: 'Méta',
+  meta: 'Meta',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -80,7 +81,7 @@ export class NavCommandsService {
       .filter((c) => c.accepted && !c.fulfilled).length;
     const autopilotActive = this.orderQueue.activeShips().length;
 
-    return [
+    const items: NavItemView[] = [
       this.nav('home', 'Command Center', 'home', '/home', 'ops', [
         'start',
         'welcome',
@@ -179,6 +180,9 @@ export class NavCommandsService {
       ),
       this.nav('logout', 'Logout', 'logout', undefined, 'meta', ['sign out', 'exit'], 'logout'),
     ];
+    // Hidden v1 features (see core/config/public-features.ts) are left out of
+    // the rail, the command palette and search alike.
+    return items.filter((item) => !item.route || isFeatureVisible(item.route));
   });
 
   readonly railSections = computed<NavSectionGroup[]>(() => {

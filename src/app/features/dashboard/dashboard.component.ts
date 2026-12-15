@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { isFeatureVisible } from '../../core/config/public-features';
 import { AgentStore } from '../../core/state/agent.store';
 import { AnalyticsStore } from '../../core/state/analytics.store';
 import { DiscoveryStore } from '../../core/state/discovery.store';
@@ -199,7 +200,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly chartHeight = CHART_HEIGHT;
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     void this.fleet.refreshShips();
     this.timer = setInterval(() => this.now.set(Date.now()), 30_000);
   }
@@ -208,6 +209,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.timer) clearInterval(this.timer);
     this.thumbnails.dispose();
   }
+
+  readonly codexVisible = isFeatureVisible('codex');
 
   openCodex(): void {
     void this.router.navigate(['/codex']);

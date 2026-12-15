@@ -225,7 +225,7 @@ export class CodexComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     void this.loadFactions();
   }
 

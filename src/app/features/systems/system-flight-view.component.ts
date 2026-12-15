@@ -188,6 +188,10 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
   readonly replayExit = output<void>();
 
   readonly cameraMode = signal<CameraMode>('flight');
+  /** Touch-first device: keyboard hints (G, C, Esc) are replaced by tap hints. */
+  readonly coarsePointer = signal(
+    typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
+  );
   /** True while the pointer is locked for cockpit mouse-look. */
   readonly cockpitLocked = signal(false);
   // Black-box replay state.

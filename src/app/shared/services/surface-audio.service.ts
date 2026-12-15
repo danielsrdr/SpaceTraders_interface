@@ -15,12 +15,12 @@ interface ActiveLoop {
 }
 
 const LOOP_PATHS: Record<LoopKey, string> = {
-  'desert-wind': '/assets/audio/surface/desert-wind.wav',
-  'industrial-hum': '/assets/audio/surface/industrial-hum.wav',
-  'frozen-silence': '/assets/audio/surface/frozen-silence.wav',
-  'jungle-hum': '/assets/audio/surface/jungle-hum.wav',
-  'storm-layer': '/assets/audio/surface/storm-layer.wav',
-  'market-chatter': '/assets/audio/surface/market-chatter.wav',
+  'desert-wind': 'assets/audio/surface/desert-wind.wav',
+  'industrial-hum': 'assets/audio/surface/industrial-hum.wav',
+  'frozen-silence': 'assets/audio/surface/frozen-silence.wav',
+  'jungle-hum': 'assets/audio/surface/jungle-hum.wav',
+  'storm-layer': 'assets/audio/surface/storm-layer.wav',
+  'market-chatter': 'assets/audio/surface/market-chatter.wav',
 };
 
 const STORM_WEATHER: SurfaceWeatherKind[] = [

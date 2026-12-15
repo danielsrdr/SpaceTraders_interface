@@ -80,7 +80,7 @@ export class ShipsComponent implements OnInit {
   readonly formatFuel = formatFuel;
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/spaceships/hangar.png');
+    this.background.setBackground('assets/spaceships/hangar.png');
     void this.load();
   }
 
