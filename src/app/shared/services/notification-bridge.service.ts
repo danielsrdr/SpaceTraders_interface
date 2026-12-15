@@ -3,6 +3,7 @@ import { AgentStore } from '../../core/state/agent.store';
 import { NotificationStore, NotificationSeverity } from '../../core/state/notification.store';
 import { SnackbarService, SnackbarType } from './snackbar.service';
 import { NavActivityService } from './nav-activity.service';
+import { isFeatureVisible } from '../../core/config/public-features';
 
 function severityFromSnackbar(type: SnackbarType): NotificationSeverity {
   switch (type) {
@@ -99,7 +100,8 @@ export class NotificationBridgeService {
       category: 'achievement',
       severity: 'success',
       title: `Achievement unlocked — ${title}`,
-      route: '/codex',
+      // Codex masqué en v1 : les succès restent visibles sur le Dashboard.
+      route: isFeatureVisible('codex') ? '/codex' : '/dashboard',
     });
   }
 
