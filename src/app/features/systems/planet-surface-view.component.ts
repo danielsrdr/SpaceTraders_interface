@@ -86,6 +86,7 @@ import {
   disposeLandingPad,
   SURFACE_SHIP_SCALE,
 } from './three/surface-landed-ship.builder';
+import { isShipModelReady, loadShipModel } from '../ships/ship-model.registry';
 import {
   attachLaunchExhaustEffects,
   type LaunchExhaustEffects,
@@ -931,6 +932,15 @@ export class PlanetSurfaceViewComponent implements AfterViewInit, OnDestroy {
     this.landedShipPos.copy(built.position);
     this.scene.add(built.group);
     this.zone.run(() => this.landedShipLabel.set(ship.symbol));
+    const role = ship.registration.role;
+    if (!isShipModelReady(role)) {
+      // Arrivée en surface avant la fin du téléchargement : on remplace la coque procédurale ensuite.
+      void loadShipModel(role).then((loaded) => {
+        if (!loaded || this.disposed || this.builtBoardingKey !== key) return;
+        this.builtBoardingKey = '';
+        this.zone.runOutsideAngular(() => this.rebuildLandedShip(ship));
+      });
+    }
   }
 
   private tryBoardLandedShip(): boolean {

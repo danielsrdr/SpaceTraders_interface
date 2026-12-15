@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { PlanetView } from '../../../models/system.model';
 import { resolveWaypointType } from '../planet-helpers';
+import { buildCelestialModel } from './celestial-model.registry';
 import { createLitPlanetMaterial, planetTypeCode } from './celestial-planet.shader';
 import { SurfaceBaker } from './celestial-surface.baker';
 import { planetLook, type PlanetLook } from './planet-look';
@@ -442,6 +443,14 @@ export function buildCelestialBody(
   const group = new Group();
   group.name = `planet-${planet.name}`;
 
+  // Modèle Blender s'il est déjà téléchargé (stations, portails, astéroïdes, débris).
+  const authored = buildCelestialModel(resolved, planet, radius);
+  if (authored) {
+    group.add(authored);
+    group.userData['spinParts'] = authored.userData['spinParts'];
+    return finishCelestialBody(group, radius, planet);
+  }
+
   let surfaceTarget: WebGLRenderTarget | undefined;
 
   switch (resolved) {
@@ -514,6 +523,15 @@ export function buildCelestialBody(
     }
   }
 
+  return finishCelestialBody(group, radius, planet, surfaceTarget);
+}
+
+function finishCelestialBody(
+  group: Group,
+  radius: number,
+  planet: PlanetView,
+  surfaceTarget?: WebGLRenderTarget,
+): CelestialBodyResult {
   group.userData['planet'] = planet;
   group.traverse((child) => {
     if (child instanceof Mesh && !child.userData['planet']) {

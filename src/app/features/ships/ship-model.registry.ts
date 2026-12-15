@@ -1,4 +1,10 @@
-import { Group, Material, Mesh, Object3D } from 'three';
+import { Group, Mesh, Object3D } from 'three';
+import {
+  cloneMaterials,
+  flattenGltfScene,
+  loadGltfScene,
+  SHARED_GEOMETRY_KEY,
+} from '../systems/three/gltf-asset.loader';
 import type { ShipHotspotName } from './ship-hotspots';
 import { buildProceduralShip, type ProceduralShipResult } from './ship-procedural.builder';
 
@@ -28,8 +34,7 @@ const HOTSPOTS: readonly ShipHotspotName[] = [
   'hotspot-cargo',
 ];
 
-/** Marque les géométries partagées avec le gabarit en cache : `disposeShip` les épargne. */
-export const SHARED_GEOMETRY_KEY = 'sharedGeometry';
+export { SHARED_GEOMETRY_KEY };
 
 const templates = new Map<string, Group>();
 const pending = new Map<string, Promise<boolean>>();
@@ -84,14 +89,7 @@ export function buildShipModel(role: string): ProceduralShipResult {
 }
 
 async function fetchTemplate(url: string): Promise<Group> {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-    import('three/examples/jsm/loaders/GLTFLoader.js'),
-    import('three/examples/jsm/libs/meshopt_decoder.module.js'),
-  ]);
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url);
-  return prepareTemplate(gltf.scene);
+  return prepareTemplate(await loadGltfScene(url));
 }
 
 /**
@@ -100,21 +98,12 @@ async function fetchTemplate(url: string): Promise<Group> {
  * des réacteurs fonctionnent comme avec le modèle procédural.
  */
 export function prepareTemplate(scene: Object3D): Group {
-  const root = new Group();
-  const meshes: Mesh[] = [];
-  scene.updateMatrixWorld(true);
+  const hotspots = new Map<Mesh, ShipHotspotName | null>();
   scene.traverse((child) => {
-    if (child instanceof Mesh) meshes.push(child);
+    if (child instanceof Mesh) hotspots.set(child, resolveHotspot(child));
   });
-  for (const mesh of meshes) {
-    const hotspot = resolveHotspot(mesh);
-    // Aplatit la hiérarchie : la transformation monde est cuite dans la matrice locale.
-    mesh.removeFromParent();
-    mesh.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
-    mesh.name = hotspot ?? '';
-    mesh.userData[SHARED_GEOMETRY_KEY] = true;
-    root.add(mesh);
-  }
+  const { root, meshes } = flattenGltfScene(scene);
+  for (const mesh of meshes) mesh.name = hotspots.get(mesh) ?? '';
   return root;
 }
 
@@ -144,17 +133,13 @@ export function instantiate(template: Group, role: string): ProceduralShipResult
   const hullMeshes: Mesh[] = [];
   shipRoot.traverse((child) => {
     if (!(child instanceof Mesh)) return;
-    child.material = cloneMaterial(child.material as Material | Material[]);
+    child.material = cloneMaterials(child.material);
     if (child.name === 'hotspot-reactor') reactorMeshes.push(child);
     if (child.name === 'hotspot-frame' || child.name === 'hotspot-cargo') hullMeshes.push(child);
   });
 
   root.rotation.y = Math.PI * 0.12;
   return { root, reactorMeshes, hullMeshes };
-}
-
-function cloneMaterial(material: Material | Material[]): Material | Material[] {
-  return Array.isArray(material) ? material.map((m) => m.clone()) : material.clone();
 }
 
 /** Réservé aux tests. */

@@ -46,6 +46,7 @@ import { SpaceWeatherService, type WeatherKind } from '../../shared/services/spa
 import { Voyage } from '../../core/state/flight-recorder.store';
 import { getStableTransitProgress, shipInTransit, shipsOnMap } from './planet-helpers';
 import { buildCelestialBody } from './three/celestial-body.builder';
+import { loadCelestialModels } from './three/celestial-model.registry';
 import { SurfaceBaker } from './three/celestial-surface.baker';
 import { updateLitPlanetSun } from './three/celestial-planet.shader';
 import { buildShipModel, loadAuthoredShipModels } from '../ships/ship-model.registry';
@@ -145,6 +146,8 @@ const TIME_SCALE_OPTIONS = [0, 1, 10, 100] as const;
 
 /** Base hull length in render units before screen-size clamping. */
 const PLAYER_HULL_RENDER_LENGTH = 0.08;
+/** Rotation des pièces `spin-…` des modèles célestes, relative à la rotation du corps. */
+const SPIN_PART_RATE = 3;
 
 /** Fraction of the scene extent past which a body is rendered at low detail
  * (no atmosphere/glow shells, frozen animated shader). */
@@ -772,6 +775,16 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
       if (!loaded || this.disposed) return;
       this.zone.runOutsideAngular(() => this.refreshShipModels());
     });
+    void loadCelestialModels().then((loaded) => {
+      if (!loaded || this.disposed) return;
+      this.zone.runOutsideAngular(() => this.refreshCelestialModels());
+    });
+  }
+
+  private refreshCelestialModels(): void {
+    // La signature ne change pas : on force la reconstruction des corps célestes.
+    this.lastPlanetBuildSignature = null;
+    this.rebuildPlanets(this.planets());
   }
 
   private refreshShipModels(): void {
@@ -966,6 +979,11 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
       step -= Math.PI * 2 * Math.round(step / (Math.PI * 2));
       entry.spinAngle = angle;
       if (step !== 0) entry.group.rotateOnAxis(entry.spinAxis, step);
+      // Anneaux habités et rails des portails (modèles Blender) : rotation propre plus rapide.
+      const spinParts = entry.group.userData['spinParts'] as Object3D[] | undefined;
+      if (spinParts && step !== 0) {
+        for (const part of spinParts) part.rotation.y += step * SPIN_PART_RATE;
+      }
     }
   }
 

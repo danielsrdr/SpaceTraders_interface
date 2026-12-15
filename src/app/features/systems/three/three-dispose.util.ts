@@ -1,9 +1,11 @@
 import { Material, Mesh, Object3D, ShaderMaterial, Sprite, Texture } from 'three';
+import { SHARED_GEOMETRY_KEY } from './gltf-asset.loader';
 
 export function disposeObject3D(root: Object3D): void {
   root.traverse((child) => {
     if (child instanceof Mesh) {
-      child.geometry.dispose();
+      // Géométrie d'un gabarit glTF en cache, partagée entre instances.
+      if (!child.userData[SHARED_GEOMETRY_KEY]) child.geometry.dispose();
       disposeMaterial(child.material);
     } else if (child instanceof Sprite) {
       disposeMaterial(child.material);
