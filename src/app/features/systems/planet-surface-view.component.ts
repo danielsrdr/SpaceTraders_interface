@@ -936,7 +936,8 @@ export class PlanetSurfaceViewComponent implements AfterViewInit, OnDestroy {
     if (!isShipModelReady(role)) {
       // Arrivée en surface avant la fin du téléchargement : on remplace la coque procédurale ensuite.
       void loadShipModel(role).then((loaded) => {
-        if (!loaded || this.disposed || this.builtBoardingKey !== key) return;
+        // clearLandedShip() remet builtBoardingKey à '' : on compare donc le groupe construit.
+        if (!loaded || this.disposed || this.landedShipGroup !== built.group) return;
         this.builtBoardingKey = '';
         this.zone.runOutsideAngular(() => this.rebuildLandedShip(ship));
       });
