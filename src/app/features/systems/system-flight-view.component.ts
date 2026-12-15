@@ -48,7 +48,8 @@ import { getStableTransitProgress, shipInTransit, shipsOnMap } from './planet-he
 import { buildCelestialBody } from './three/celestial-body.builder';
 import { SurfaceBaker } from './three/celestial-surface.baker';
 import { updateLitPlanetSun } from './three/celestial-planet.shader';
-import { buildProceduralShip, disposeShip } from '../ships/ship-procedural.builder';
+import { buildShipModel, loadAuthoredShipModels } from '../ships/ship-model.registry';
+import { disposeShip } from '../ships/ship-procedural.builder';
 import { computeLabelLayout, type PlanetScreenLabel } from './three/god-view-labels';
 import {
   buildGodViewMarkers,
@@ -766,6 +767,19 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
       this.startRenderLoop();
       this.sceneReady = true;
     });
+    // Les modèles Blender arrivent après coup : on remplace alors les coques procédurales.
+    void loadAuthoredShipModels().then((loaded) => {
+      if (!loaded || this.disposed) return;
+      this.zone.runOutsideAngular(() => this.refreshShipModels());
+    });
+  }
+
+  private refreshShipModels(): void {
+    this.lastMarkerSignature = null;
+    this.lastGhostMarkerSignature = null;
+    this.updateShipMarkers(this.ships(), this.systemSymbol());
+    this.updateGhostMarkers(this.ghostShips(), this.systemSymbol());
+    if (this.playerShipRole) this.rebuildPlayerShip(this.playerShipRole, true);
   }
 
   ngOnDestroy(): void {
@@ -926,8 +940,8 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
     this.animatedMaterials = list;
   }
 
-  private rebuildPlayerShip(role: string): void {
-    if (this.playerShipRole === role && this.shipGroup?.children.length) return;
+  private rebuildPlayerShip(role: string, force = false): void {
+    if (!force && this.playerShipRole === role && this.shipGroup?.children.length) return;
     this.playerShipRole = role;
 
     if (this.shipGroup) {
@@ -935,7 +949,7 @@ export class SystemFlightViewComponent implements AfterViewInit, OnDestroy {
       disposeShip(this.shipGroup);
     }
 
-    const built = buildProceduralShip(role);
+    const built = buildShipModel(role);
     this.shipGroup = built.root;
     this.shipGroup.scale.setScalar(PLAYER_HULL_RENDER_LENGTH);
     this.thrusterLights = [];

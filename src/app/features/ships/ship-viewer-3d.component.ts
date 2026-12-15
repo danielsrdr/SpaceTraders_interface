@@ -29,7 +29,8 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ShipData } from '../../models/ship.model';
-import { buildProceduralShip, disposeShip } from './ship-procedural.builder';
+import { buildShipModel, isShipModelReady, loadShipModel } from './ship-model.registry';
+import { disposeShip } from './ship-procedural.builder';
 import { applyShipHealth, isLowHealth } from './ship-visual-state';
 import { resolveHotspotLabel, resolveHotspotTab, type ShipModalTab } from './ship-hotspots';
 
@@ -191,7 +192,15 @@ export class ShipViewer3dComponent implements AfterViewInit, OnDestroy {
       this.shipGroup = null;
     }
 
-    const built = buildProceduralShip(role);
+    if (!isShipModelReady(role)) {
+      // Coque procédurale tout de suite, puis le modèle Blender une fois téléchargé.
+      void loadShipModel(role).then((loaded) => {
+        if (!loaded || this.disposed || this.ship().registration.role !== role) return;
+        this.zone.runOutsideAngular(() => this.loadShip(role));
+      });
+    }
+
+    const built = buildShipModel(role);
     this.shipGroup = built.root;
     this.reactorMeshes = built.reactorMeshes;
     this.hullMeshes = built.hullMeshes;
