@@ -5,7 +5,7 @@ Usage (Blender installé) :
 Ou avec le module bpy de PyPI :
     python tools/blender/build_models.py [--render DOSSIER]
 
-Sortie : assets/models/ships/*.glb
+Sortie : assets/models/<dossier>/*.glb
 """
 
 from __future__ import annotations
@@ -21,15 +21,21 @@ sys.path.insert(0, HERE)
 
 import ship_kit as k  # noqa: E402
 
-import command_frigate  # noqa: E402
-import satellite  # noqa: E402
+import importlib  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-OUT = os.path.join(ROOT, "assets", "models", "ships")
+MODELS_DIR = os.path.join(ROOT, "assets", "models")
 
+# nom du modèle -> (sous-dossier de assets/models, module Python avec build())
 MODELS = {
-    "command-frigate": command_frigate.build,
-    "satellite": satellite.build,
+    "command-frigate": ("ships", "command_frigate"),
+    "satellite": ("ships", "satellite"),
+    "orbital-station": ("celestial", "orbital_station"),
+    "fuel-station": ("celestial", "fuel_station"),
+    "jump-gate": ("celestial", "jump_gate"),
+    "asteroid-base": ("celestial", "asteroid_base"),
+    "asteroids": ("celestial", "asteroids"),
+    "debris-field": ("celestial", "debris_field"),
 }
 
 
@@ -46,14 +52,16 @@ def main() -> None:
     )
     args = parser.parse_args(argv)
 
-    os.makedirs(OUT, exist_ok=True)
-    for name, build in MODELS.items():
+    for name, (folder, module) in MODELS.items():
         if args.only and args.only != name:
             continue
+        build = importlib.import_module(module).build
+        out = os.path.join(MODELS_DIR, folder)
+        os.makedirs(out, exist_ok=True)
         k.reset_scene()
         build()
         verts, tris = k.stats()
-        path = os.path.join(OUT, f"{name}.glb")
+        path = os.path.join(out, f"{name}.glb")
         k.export_glb(path)
         if not args.no_optimize:
             optimize(path)

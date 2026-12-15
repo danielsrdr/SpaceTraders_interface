@@ -26,6 +26,12 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { PlanetView } from '../../models/system.model';
 import { buildCelestialBody } from '../systems/three/celestial-body.builder';
+import {
+  hasCelestialModel,
+  isCelestialModelReady,
+  loadCelestialModels,
+} from '../systems/three/celestial-model.registry';
+import { resolveWaypointType } from '../systems/planet-helpers';
 import { SurfaceBaker } from '../systems/three/celestial-surface.baker';
 import { SystemLayout3d } from '../systems/three/system-scene.layout';
 import { disposeObject3D } from '../systems/three/three-dispose.util';
@@ -139,6 +145,14 @@ export class CodexWaypointViewerComponent implements AfterViewInit, OnDestroy {
 
   private loadBody(type: string): void {
     this.clearBody();
+    const resolved = resolveWaypointType(type);
+    if (hasCelestialModel(resolved) && !isCelestialModelReady(resolved)) {
+      // Version procédurale d'abord, puis le modèle Blender une fois téléchargé.
+      void loadCelestialModels().then((loaded) => {
+        if (!loaded || this.disposed || this.waypointType() !== type) return;
+        this.zone.runOutsideAngular(() => this.loadBody(type));
+      });
+    }
 
     const planet: PlanetView = {
       name: `CODEX-${type}`,
