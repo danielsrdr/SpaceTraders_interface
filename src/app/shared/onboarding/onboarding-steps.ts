@@ -1,3 +1,5 @@
+import { isFeatureVisible } from '../../core/config/public-features';
+
 export interface OnboardingStep {
   id: string;
   title: string;
@@ -7,7 +9,7 @@ export interface OnboardingStep {
   route?: string;
 }
 
-export const ONBOARDING_STEPS: OnboardingStep[] = [
+const ALL_ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'welcome',
     title: 'Welcome, agent',
@@ -30,21 +32,14 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'contracts',
     title: 'Contracts',
-    body: 'Accept your first contract to unlock the Factions registry and start earning credits.',
+    body: 'Accept your first contract to start earning credits.',
     target: null,
     route: '/contracts',
   },
   {
-    id: 'codex',
-    title: 'Codex',
-    body: 'Chart waypoints, factions, and goods as you discover them. Locked entries show hints for how to unlock them.',
-    target: null,
-    route: '/codex',
-  },
-  {
     id: 'logbook',
     title: 'Log & alerts',
-    body: 'The Log button opens your ship\'s journal. The Alerts bell keeps a history of arrivals, contracts, and milestones.',
+    body: "The Log button opens your ship's journal. The Alerts bell keeps a history of arrivals, contracts, and milestones.",
     target: null,
   },
   {
@@ -54,3 +49,8 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     target: null,
   },
 ];
+
+/** Tour steps, without the ones that point at pages hidden in this release. */
+export const ONBOARDING_STEPS: OnboardingStep[] = ALL_ONBOARDING_STEPS.filter(
+  (step) => !step.route || isFeatureVisible(step.route),
+);

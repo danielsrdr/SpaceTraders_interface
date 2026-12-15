@@ -59,7 +59,7 @@ export class AutopilotPanelComponent implements OnInit {
   readonly describeOrder = describeOrder;
 
   async ngOnInit(): Promise<void> {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     if (!this.ships().length) await this.fleet.refreshShips();
     const first = this.ships()[0];
     if (first) await this.onSelectShip(first.symbol);

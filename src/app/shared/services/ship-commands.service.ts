@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { isFeatureVisible } from '../../core/config/public-features';
 import { FleetStore } from '../../core/state/fleet.store';
 import { AgentStore } from '../../core/state/agent.store';
 import { SpaceTradersApiService } from '../../services/spacetraders-api.service';
@@ -36,16 +37,32 @@ export class ShipCommandsService {
     const shipHint = ship.symbol;
 
     commands.push(
-      this.shipCmd('sell-all', 'Sell all cargo', 'ships', shipHint, ['sell', 'cargo', 'trade'], () =>
-        this.runOrder({ kind: 'sellAll' }),
+      this.shipCmd(
+        'sell-all',
+        'Sell all cargo',
+        'ships',
+        shipHint,
+        ['sell', 'cargo', 'trade'],
+        () => this.runOrder({ kind: 'sellAll' }),
       ),
       this.shipCmd('refuel', 'Refuel ship', 'ships', shipHint, ['fuel', 'gas'], () =>
         this.runOrder({ kind: 'refuel' }),
       ),
-      this.shipCmd('autopilot', 'Open auto-pilot', 'autopilot', shipHint, ['queue', 'automation'], () => {
-        void this.router.navigate(['/autopilot']);
-      }),
     );
+    if (isFeatureVisible('/autopilot')) {
+      commands.push(
+        this.shipCmd(
+          'autopilot',
+          'Open auto-pilot',
+          'autopilot',
+          shipHint,
+          ['queue', 'automation'],
+          () => {
+            void this.router.navigate(['/autopilot']);
+          },
+        ),
+      );
+    }
 
     for (const planet of this.context.planets()) {
       const label = `Navigate to ${planet.name}`;
@@ -120,8 +137,13 @@ export class ShipCommandsService {
       return symbols
         .filter((symbol) => !q || symbol.toLowerCase().includes(q) || 'buy'.includes(q))
         .map((symbol) =>
-          this.shipCmd(`buy-${symbol}`, `Buy max ${symbol}`, 'ships', ship.symbol, [symbol, 'buy'], () =>
-            this.runOrder({ kind: 'buyMax', tradeSymbol: symbol }),
+          this.shipCmd(
+            `buy-${symbol}`,
+            `Buy max ${symbol}`,
+            'ships',
+            ship.symbol,
+            [symbol, 'buy'],
+            () => this.runOrder({ kind: 'buyMax', tradeSymbol: symbol }),
           ),
         );
     } catch {
@@ -140,7 +162,10 @@ export class ShipCommandsService {
     await this.ensureContext();
     const blockers = findTravelBlockers(ship, planet);
     if (blockers.length) {
-      this.snackbar.show(blockers[0]!.message, blockers[0]!.severity === 'error' ? 'error' : 'warning');
+      this.snackbar.show(
+        blockers[0]!.message,
+        blockers[0]!.severity === 'error' ? 'error' : 'warning',
+      );
       return;
     }
 
@@ -164,9 +189,7 @@ export class ShipCommandsService {
     }
   }
 
-  private async runOrder(
-    order: Parameters<OrderRunnerService['runOnce']>[1],
-  ): Promise<void> {
+  private async runOrder(order: Parameters<OrderRunnerService['runOnce']>[1]): Promise<void> {
     const ship = this.fleet.selectedShip();
     if (!ship) {
       this.snackbar.show('Select a ship on the Systems map first.', 'warning');

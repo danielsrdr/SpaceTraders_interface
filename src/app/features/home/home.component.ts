@@ -15,6 +15,7 @@ import { FlightRecorderStore } from '../../core/state/flight-recorder.store';
 import { LogbookStore, logCategoryClass } from '../../core/state/logbook.store';
 import { OrderQueueStore } from '../../core/state/order-queue.store';
 import { SessionStore } from '../../core/state/session.store';
+import { isFeatureVisible } from '../../core/config/public-features';
 import { getAgentSystem } from '../../models/agent.model';
 import { ContractView } from '../../models/contract.model';
 import { GameStatus } from '../../models/api.model';
@@ -96,16 +97,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly primaryAction = computed(() => this.recommendedActions()[0] ?? null);
 
   readonly resumeLabel = computed(() => {
-    if (this.session.hasValidSnapshot()) {
+    if (this.canResume()) {
       const snap = this.session.snapshot();
-      return `Reprendre · ${this.routeLabel(snap?.route ?? '/systems')}`;
+      return `Resume · ${this.routeLabel(snap?.route ?? '/systems')}`;
     }
     const primary = this.primaryAction();
-    return primary ? primary.label : 'Explorer les systèmes';
+    return primary ? primary.label : 'Explore systems';
   });
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     this.timer = setInterval(() => this.now.set(Date.now()), 30_000);
     void this.load();
   }
@@ -131,9 +132,15 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** A saved session pointing at a page hidden in this release is ignored. */
+  private canResume(): boolean {
+    const snap = this.session.snapshot();
+    return this.session.hasValidSnapshot() && !!snap && isFeatureVisible(snap.route);
+  }
+
   resume(): void {
     const snap = this.session.snapshot();
-    if (this.session.hasValidSnapshot() && snap) {
+    if (this.canResume() && snap) {
       void this.router.navigate([snap.route], { queryParams: snap.queryParams ?? {} });
       return;
     }
@@ -185,8 +192,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.navActivity.shipArrivedAlert()) {
       actions.push({
         id: 'arrived',
-        label: 'Vaisseau arrivé',
-        detail: 'Un vaisseau a terminé son transit — récupérez-le.',
+        label: 'Ship arrived',
+        detail: 'A ship finished its transit and is ready for orders.',
         route: '/ships',
         priority: 1,
       });
@@ -197,8 +204,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       const dest = urgent.destination || urgent.deliver[0]?.destinationSymbol;
       actions.push({
         id: 'contract-urgent',
-        label: 'Contrat urgent',
-        detail: `${urgent.faction} · expire ${new Date(urgent.expiration).toLocaleString()}`,
+        label: 'Urgent contract',
+        detail: `${urgent.faction} · expires ${new Date(urgent.expiration).toLocaleString()}`,
         route: dest ? '/systems' : '/contracts',
         queryParams: dest
           ? { name: dest.split('-').slice(0, 2).join('-'), travelTo: dest, fallback: '0' }
@@ -210,11 +217,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     const paused = Object.entries(this.orderQueue.queues()).filter(
       ([, q]) => q.status === 'paused' && q.orders.length > 0,
     );
-    if (paused.length) {
+    if (paused.length && isFeatureVisible('autopilot')) {
       actions.push({
         id: 'autopilot-paused',
-        label: 'Autopilot en pause',
-        detail: `${paused.length} file(s) en attente de reprise`,
+        label: 'Autopilot paused',
+        detail: `${paused.length} queue(s) waiting to resume`,
         route: '/autopilot',
         priority: 3,
       });
@@ -224,8 +231,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (nearArrival) {
       actions.push({
         id: 'near-arrival',
-        label: `${nearArrival.symbol} arrive bientôt`,
-        detail: 'Suivre sur la carte système',
+        label: `${nearArrival.symbol} arriving soon`,
+        detail: 'Follow it on the system map',
         route: '/systems',
         queryParams: {
           name: nearArrival.nav.systemSymbol,
@@ -240,7 +247,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (lastVoyage) {
       actions.push({
         id: 'replay',
-        label: 'Rejouer le dernier vol',
+        label: 'Replay last flight',
         detail: `${lastVoyage.originSymbol} → ${lastVoyage.destinationSymbol}`,
         route: '/systems',
         queryParams: {
@@ -267,11 +274,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   private routeLabel(route: string): string {
     switch (route) {
       case '/systems':
-        return 'Carte système';
+        return 'System map';
       case '/contracts':
-        return 'Contrats';
+        return 'Contracts';
       case '/ships':
-        return 'Flotte';
+        return 'Fleet';
       case '/dashboard':
         return 'Dashboard';
       case '/autopilot':

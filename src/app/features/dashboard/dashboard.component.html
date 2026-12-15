@@ -306,7 +306,9 @@
     <section class="sk-panel">
       <div class="mb-2 flex items-center justify-between gap-2">
         <p class="sk-panel-heading m-0">Achievements</p>
-        <button type="button" class="sk-btn px-2 py-1 text-[10px]" (click)="openCodex()">Codex</button>
+        @if (codexVisible) {
+          <button type="button" class="sk-btn px-2 py-1 text-[10px]" (click)="openCodex()">Codex</button>
+        }
       </div>
       <p class="m-0 mb-3 text-[11px] text-white/50">
         {{ achievementUnlocked() }} / {{ achievementTotal }} unlocked

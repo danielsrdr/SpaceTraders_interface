@@ -1,4 +1,3 @@
-
 <div class="sk-page-center px-4">
   <div class="mx-auto grid w-full max-w-5xl gap-4 md:grid-cols-[1fr_1.2fr]">
     <div class="sk-panel max-h-[65vh] overflow-y-auto">
@@ -26,7 +25,9 @@
                 (click)="selectFaction(f)"
               >
                 <span class="block text-sm text-white">{{ f.name }}</span>
-                <span class="block text-xs text-white/60">{{ f.symbol }} · HQ {{ f.headquarters }}</span>
+                <span class="block text-xs text-white/60"
+                  >{{ f.symbol }} · HQ {{ f.headquarters }}</span
+                >
               </button>
             </li>
           }
@@ -55,7 +56,7 @@
             <p class="mt-2 text-sm text-white/90">Headquarters: {{ f.headquarters }}</p>
             <p class="text-sm text-white/90">Recruiting: {{ f.isRecruiting ? 'Yes' : 'No' }}</p>
             <button type="button" class="sk-btn mt-2 w-full" (click)="travelToHq()">
-              Voyager au HQ
+              Travel to HQ
             </button>
           </div>
 

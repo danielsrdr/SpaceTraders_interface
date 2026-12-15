@@ -5,7 +5,9 @@
       @if (agent(); as a) {
         <h1 class="m-0 font-display text-2xl tracking-[0.12em] text-white uppercase">
           {{ a.name }}
-          <span class="text-sm tracking-[0.2em]" [style.color]="factionTint()">{{ a.faction }}</span>
+          <span class="text-sm tracking-[0.2em]" [style.color]="factionTint()">{{
+            a.faction
+          }}</span>
         </h1>
         <p class="m-0 text-xs text-white/50">HQ · {{ a.hq }}</p>
       }
@@ -27,7 +29,7 @@
           class="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200"
           (click)="goShips()"
         >
-          Vaisseau arrivé
+          Ship arrived
         </button>
       }
       @if (navActivity.contractExpiringAlert()) {
@@ -36,7 +38,7 @@
           class="rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200"
           (click)="goContracts()"
         >
-          Contrat expire bientôt
+          Contract expiring soon
         </button>
       }
     </div>
@@ -50,26 +52,28 @@
       </p>
     </div>
     <div class="sk-panel">
-      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Revenu / h</p>
-      <p class="m-0 font-display text-xl text-emerald-300">{{ formatCredits(revenuePerHour()) }}<span class="text-xs text-white/40">/h</span></p>
+      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Revenue / h</p>
+      <p class="m-0 font-display text-xl text-emerald-300">
+        {{ formatCredits(revenuePerHour()) }}<span class="text-xs text-white/40">/h</span>
+      </p>
     </div>
     <div class="sk-panel">
-      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Flotte</p>
+      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Fleet</p>
       <p class="m-0 font-display text-xl text-cyan-200">
         {{ fleetSummary().total }}
         <span class="text-xs text-white/40">· {{ fleetSummary().inTransit }} transit</span>
       </p>
     </div>
     <div class="sk-panel">
-      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Contrats ouverts</p>
+      <p class="m-0 text-[10px] tracking-[0.15em] text-white/45 uppercase">Open contracts</p>
       <p class="m-0 font-display text-xl text-amber-200">{{ openContracts() }}</p>
     </div>
   </div>
 
   <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
     <section class="sk-panel">
-      <p class="sk-panel-heading">Carte flotte live</p>
-      <p class="sk-panel-meta mb-3">Système {{ mapSystem() }} · cliquez un vaisseau pour ouvrir la carte</p>
+      <p class="sk-panel-heading">Live fleet map</p>
+      <p class="sk-panel-meta mb-3">System {{ mapSystem() }} · click a ship to open the map</p>
       @if (mapSystem()) {
         <app-fleet-mini-map [systemSymbol]="mapSystem()" [ships]="fleet.ships()" />
       }
@@ -77,9 +81,9 @@
 
     <section class="sk-panel flex flex-col gap-4">
       <div>
-        <p class="sk-panel-heading">Prochaines actions</p>
+        <p class="sk-panel-heading">Next actions</p>
         @if (recommendedActions().length === 0) {
-          <p class="sk-panel-meta">Aucune action urgente — explorez, tradez ou acceptez un contrat.</p>
+          <p class="sk-panel-meta">Nothing urgent. Explore, trade or accept a contract.</p>
         } @else {
           <ul class="m-0 list-none space-y-2 p-0">
             @for (action of recommendedActions(); track action.id) {
@@ -99,9 +103,9 @@
       </div>
 
       <div>
-        <p class="sk-panel-heading">Journal récent</p>
+        <p class="sk-panel-heading">Recent log</p>
         @if (recentLog().length === 0) {
-          <p class="sk-panel-meta">Le logbook se remplit au fil de vos opérations.</p>
+          <p class="sk-panel-meta">Your log fills up as you play.</p>
         } @else {
           <ul class="m-0 max-h-40 list-none space-y-1.5 overflow-y-auto p-0">
             @for (entry of recentLog(); track entry.id) {
@@ -118,7 +122,7 @@
 
   @if (status(); as s) {
     <footer class="sk-panel text-left">
-      <p class="sk-panel-heading">Serveur</p>
+      <p class="sk-panel-heading">Server</p>
       <p class="sk-panel-meta">
         {{ s.status }} · API {{ s.version }} · reset {{ s.resetDate }}
         @if (s.stats) {
@@ -128,12 +132,14 @@
       @if (s.announcements?.length) {
         <ul class="mt-2 space-y-1">
           @for (a of s.announcements!.slice(0, 2); track a.title) {
-            <li class="text-xs text-white/70"><span class="text-white">{{ a.title }}</span> — {{ a.body }}</li>
+            <li class="text-xs text-white/70">
+              <span class="text-white">{{ a.title }}</span> — {{ a.body }}
+            </li>
           }
         </ul>
       }
     </footer>
   } @else if (loading()) {
-    <p class="text-sm text-white/50">Chargement du centre de commande…</p>
+    <p class="text-sm text-white/50">Loading command center…</p>
   }
 </div>

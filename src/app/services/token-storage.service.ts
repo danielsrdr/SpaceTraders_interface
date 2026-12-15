@@ -20,7 +20,6 @@ export class TokenStorageService {
       localStorage.setItem(this.storageKey, encoded);
       localStorage.setItem(this.rememberKey, 'true');
       sessionStorage.removeItem(this.storageKey);
-      localStorage.setItem(this.legacyKey, token);
     } else {
       sessionStorage.setItem(this.storageKey, encoded);
       localStorage.removeItem(this.storageKey);
@@ -47,11 +46,7 @@ export class TokenStorageService {
       }
     }
 
-    const legacy = localStorage.getItem(this.legacyKey);
-    if (legacy) {
-      this.token = legacy;
-      return legacy;
-    }
+    if (this.migrateFromLegacy()) return this.token;
 
     return null;
   }
@@ -68,13 +63,21 @@ export class TokenStorageService {
     localStorage.removeItem(this.legacyKey);
   }
 
+  /**
+   * Migrates the legacy plain-text `token` key to the encoded format, then
+   * removes it so the token never stays readable in localStorage.
+   */
   migrateFromLegacy(): boolean {
     const legacyToken = localStorage.getItem(this.legacyKey);
-    if (legacyToken && !this.isAuthenticated()) {
-      this.setToken(legacyToken, true);
-      return true;
-    }
-    return false;
+    if (!legacyToken) return false;
+    localStorage.removeItem(this.legacyKey);
+    const hasEncoded =
+      sessionStorage.getItem(this.storageKey) !== null ||
+      (localStorage.getItem(this.rememberKey) !== null &&
+        localStorage.getItem(this.storageKey) !== null);
+    if (hasEncoded) return false;
+    this.setToken(legacyToken, true);
+    return true;
   }
 
   private encode(token: string): string {

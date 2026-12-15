@@ -48,7 +48,7 @@ export class SupplyChainComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
     void this.load();
   }
 

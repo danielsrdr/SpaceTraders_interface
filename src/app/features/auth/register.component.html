@@ -1,37 +1,73 @@
 <div class="sk-page-center">
-  <div class="flex w-[300px] flex-col items-center rounded-[5px] bg-black p-[30px]">
-    <p class="text-[50px]">REGISTER</p>
+  <div
+    class="flex w-[340px] max-w-[92vw] flex-col items-center rounded-[5px] bg-black p-5 sm:p-[30px]"
+  >
+    <h1 class="text-[36px] sm:text-[50px]">REGISTER</h1>
+    <div class="mb-3 w-full text-sm leading-snug text-white/80">
+      <p>
+        <a
+          class="underline"
+          href="https://spacetraders.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          >SpaceTraders</a
+        >
+        is a free multiplayer space trading game played through an API. Skamkraft is a visual
+        interface for it.
+      </p>
+      <p class="mt-2">
+        To create an agent here, paste your <strong>account token</strong>. You get it from your
+        SpaceTraders account page after signing up —
+        <a class="underline" [href]="authDocsUrl" target="_blank" rel="noopener noreferrer"
+          >how to find it</a
+        >.
+      </p>
+    </div>
+    <a class="sk-btn mb-3 inline-block w-full text-center no-underline" routerLink="/login">
+      I already have an agent token → Login
+    </a>
+    <label for="register-account-token" class="w-full text-sm">Account token</label>
     <input
-      type="text"
+      id="register-account-token"
+      type="password"
+      autocomplete="off"
       placeholder="Account token"
       class="sk-input w-full"
       [formField]="registerForm.accountToken"
     />
+    <label for="register-agent-name" class="w-full text-sm">Agent name</label>
     <input
+      id="register-agent-name"
       type="text"
+      autocomplete="off"
       placeholder="Agent name"
       class="sk-input w-full"
       [formField]="registerForm.name"
     />
-    <select class="sk-select w-full" [formField]="registerForm.faction">
+    <label for="register-faction" class="w-full text-sm">Starting faction</label>
+    <select id="register-faction" class="sk-select w-full" [formField]="registerForm.faction">
       <option value="">Select faction</option>
       @for (f of factions(); track f.symbol) {
         <option [value]="f.symbol" [disabled]="!f.isRecruiting">{{ f.symbol }}</option>
       }
     </select>
     <div class="flex w-full justify-between text-xl">
-      <p>Remember me ?</p>
-      <input type="checkbox" class="sk-input" [formField]="registerForm.remember" />
+      <label for="register-remember">Remember me</label>
+      <input
+        id="register-remember"
+        type="checkbox"
+        class="sk-input"
+        [formField]="registerForm.remember"
+      />
     </div>
     <div>
-      <button type="button" class="sk-btn" (click)="submit()" [disabled]="loading()">Validate</button>
-      <button type="button" class="sk-btn" (click)="cancel()">Cancel</button>
-    </div>
-    <div>
-      <button type="button" class="sk-btn" routerLink="/login">Login</button>
+      <button type="button" class="sk-btn" (click)="submit()" [disabled]="loading()">
+        Create agent
+      </button>
+      <button type="button" class="sk-btn" (click)="cancel()">Clear</button>
     </div>
     @if (errors().length) {
-      <div class="text-red-500">
+      <div class="mt-2 w-full rounded border border-red-500 p-2 text-red-400" role="alert">
         @for (err of errors(); track err) {
           <p>{{ err }}</p>
         }

@@ -1,6 +1,6 @@
 import { effect, inject, Injectable, signal, untracked, WritableSignal } from '@angular/core';
 import { AgentStore } from './agent.store';
-import { WORLD_RADIUS } from '../../features/systems/three/terrain/terrain-height';
+import { WORLD_RADIUS } from '../../features/systems/three/terrain/terrain-constants';
 
 export const FOOTPRINT_CELL_SIZE = 8;
 
@@ -218,7 +218,10 @@ export class SurfaceDiscoveryStore {
     this.persist();
   }
 
-  private addTo(setSig: WritableSignal<ReadonlySet<string>>, value: string | null | undefined): boolean {
+  private addTo(
+    setSig: WritableSignal<ReadonlySet<string>>,
+    value: string | null | undefined,
+  ): boolean {
     if (!value) return false;
     const current = setSig();
     if (current.has(value)) return false;

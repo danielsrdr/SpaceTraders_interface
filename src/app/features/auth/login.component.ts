@@ -30,7 +30,7 @@ export class LoginComponent implements OnInit {
   readonly loading = signal(false);
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
   }
 
   async submit(): Promise<void> {

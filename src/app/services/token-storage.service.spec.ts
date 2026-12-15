@@ -36,6 +36,17 @@ describe('TokenStorageService', () => {
     expect(reloaded.getToken()).toBe('remember-me');
   });
 
+  it('never writes the remember-me token in plain text', () => {
+    const service = new TokenStorageService();
+    service.setToken('secret-token', true);
+
+    expect(localStorage.getItem('token')).toBeNull();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)!;
+      expect(localStorage.getItem(key)).not.toContain('secret-token');
+    }
+  });
+
   it('stores session-only tokens in sessionStorage', () => {
     const service = new TokenStorageService();
     service.setToken('session-only', false);
@@ -46,13 +57,26 @@ describe('TokenStorageService', () => {
     expect(localStorage.getItem('token')).toBeNull();
   });
 
-  it('reads legacy token key when present', () => {
+  it('migrates the legacy plain-text key to the encoded format and removes it', () => {
     localStorage.setItem('token', 'legacy-token');
 
     const service = new TokenStorageService();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('st_token')).toBe(
+      btoa('legacy-token'.split('').reverse().join('')),
+    );
     expect(service.getToken()).toBe('legacy-token');
     expect(service.isAuthenticated()).toBe(true);
     expect(service.migrateFromLegacy()).toBe(false);
+  });
+
+  it('drops a stale legacy key when an encoded token already exists', () => {
+    new TokenStorageService().setToken('current', false);
+    localStorage.setItem('token', 'stale');
+
+    const service = new TokenStorageService();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(service.getToken()).toBe('current');
   });
 
   it('clears corrupted encoded tokens', () => {

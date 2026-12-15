@@ -21,7 +21,7 @@ export class ProfileComponent implements OnInit {
   readonly agent = computed(() => this.agentStore.agent());
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/profile/background.png');
+    this.background.setBackground('assets/profile/background.png');
   }
 
   copyToken(): void {

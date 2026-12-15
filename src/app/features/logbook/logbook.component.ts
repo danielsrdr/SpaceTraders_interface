@@ -18,7 +18,7 @@ export class LogbookComponent implements OnInit {
   readonly voyages = this.flightRecorder.recent;
 
   ngOnInit(): void {
-    this.background.setBackground('/assets/img/background.png');
+    this.background.setBackground('assets/img/background.png');
   }
 
   formatDay(entry: LogEntry): string {
