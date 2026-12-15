@@ -445,7 +445,8 @@ export function buildProceduralShip(role: string): ProceduralShipResult {
 export function disposeShip(root: Object3D): void {
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
-    child.geometry.dispose();
+    // Géométrie partagée avec un gabarit glTF en cache (ship-model.registry) : ne pas la libérer.
+    if (!child.userData['sharedGeometry']) child.geometry.dispose();
     const materials = Array.isArray(child.material) ? child.material : [child.material];
     for (const material of materials) {
       material.dispose();

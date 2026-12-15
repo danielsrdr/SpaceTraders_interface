@@ -1,5 +1,6 @@
 import { Group, Mesh, Vector3 } from 'three';
-import { buildProceduralShip, disposeShip } from '../../ships/ship-procedural.builder';
+import { buildShipModel } from '../../ships/ship-model.registry';
+import { disposeShip } from '../../ships/ship-procedural.builder';
 import type { SurfaceCollider } from './surface-collider-registry';
 import { buildLandingPad } from './surface-landing-pad.builder';
 
@@ -53,7 +54,7 @@ export function buildLandedShipAt(
   shipSymbol: string,
 ): LandedShipBuildResult {
   const pos = computeLandedShipPosition(spawn, spawnHeading);
-  const built = buildProceduralShip(shipRole);
+  const built = buildShipModel(shipRole);
   const group = built.root;
   group.name = 'landed-ship';
   group.scale.setScalar(SURFACE_SHIP_SCALE);

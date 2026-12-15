@@ -1,7 +1,8 @@
 import { Group, Mesh, MeshBasicMaterial, Object3D, RingGeometry, Vector3 } from 'three';
 import { ShipData } from '../../../models/ship.model';
 import { PlanetView } from '../../../models/system.model';
-import { buildProceduralShip, disposeShip } from '../../ships/ship-procedural.builder';
+import { buildShipModel } from '../../ships/ship-model.registry';
+import { disposeShip } from '../../ships/ship-procedural.builder';
 import { getStableTransitProgress, shipInOrbit, shipInTransit } from '../planet-helpers';
 import { getMuForBody } from './celestial-mass';
 import { ShipDynamicsEngine } from './ship-dynamics.engine';
@@ -235,7 +236,7 @@ export class ShipMarkerManager {
   }
 
   private createShipMarker(ship: ShipData, baseScale: number): Group {
-    const marker = buildProceduralShip(ship.registration.role).root;
+    const marker = buildShipModel(ship.registration.role).root;
     const finalScale = this.shipMarkerScaleForRole(ship.registration.role, baseScale);
     marker.scale.setScalar(finalScale);
     marker.userData['ship'] = ship;
